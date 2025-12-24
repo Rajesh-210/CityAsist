@@ -1,0 +1,63 @@
+services:
+  frontend:
+    build:
+      context: ./citizen
+      dockerfile: Dockerfile
+    image: cityassist-frontend:latest
+    ports:
+      - "80:80"
+    environment:
+      BACKEND_URL: http://backend:8080    # for nginx proxy_pass
+      VITE_API_URL: http://43.205.242.110:8080   # for vite build/runtime
+    depends_on:
+      - backend
+    networks:
+      - citynet
+
+  backend:
+    build:
+      context: ./cityasist-backend
+      dockerfile: Dockerfile
+    image: cityassist-backend:latest
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cityassist
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      PYTHON_SERVICE_URL: http://python:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - python
+    networks:
+      - citynet
+
+  python:
+    build:
+      context: ./cityassist-python
+      dockerfile: Dockerfile
+    image: cityassist-python:latest
+    ports:
+      - "8000:8000"
+    networks:
+      - citynet
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cityassist
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - citynet
+
+networks:
+  citynet:
+    driver: bridge
+
+volumes:
+  db_data:

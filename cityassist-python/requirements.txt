@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+numpy
+redis
+python-dotenv
+prometheus-client
+python-multipart
